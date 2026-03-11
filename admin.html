@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusMart - Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <style>
+        :root {
+            --primary: #c3924f;
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --text-dark: #2b2b2b;
+            --text-light: #666;
+            --border: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text-dark); }
+        
+        /* Top Navigation */
+        .admin-nav {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .admin-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.5rem; color: var(--primary); text-decoration: none; }
+        .back-store { text-decoration: none; color: var(--text-dark); font-weight: 500; display: flex; align-items: center; gap: 0.3rem; }
+        .back-store:hover { color: var(--primary); }
+
+        /* Main Container */
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .header { margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .header p { color: var(--text-light); }
+        
+        /* Security Notice */
+        .security-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border: 1px solid #c8e6c9;
+        }
+        
+        /* Orders Table */
+        .orders-table-wrapper {
+            background: var(--surface);
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+        th { background: #fafafa; font-weight: 600; color: var(--text-light); }
+        tr:hover { background: #fdfdfd; }
+        
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge.pending { background: #fff3e0; color: #e65100; }
+        .badge.dispatched { background: #e3f2fd; color: #1565c0; }
+        .badge.completed { background: #e8f5e9; color: #2e7d32; }
+
+        .action-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+        .action-btn:hover { background: var(--bg); }
+        .action-btn.dispatch-btn { background: var(--primary); color: #fff; border: none; }
+        .action-btn.dispatch-btn:hover { opacity: 0.9; }
+
+        .empty-orders { text-align: center; padding: 3rem; color: var(--text-light); }
+
+        /* Modal Details */
+        .details-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+            z-index: 1000;
+        }
+        .details-modal.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: #fff; width: 90%; max-width: 600px;
+            border-radius: 8px; padding: 2rem; position: relative;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .close-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        
+        .customer-info, .order-items { margin-top: 1.5rem; }
+        .customer-info p { margin-bottom: 0.5rem; }
+        .item-row { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 0.5rem 0; }
+    </style>
+</head>
+<body>
+
+    <nav class="admin-nav">
+        <a href="#" class="admin-brand"><ion-icon name="shield-checkmark"></ion-icon> NexusMart Admin</a>
+        <div style="display:flex; gap:1.5rem; align-items:center;">
+            <a href="#" onclick="openSettings()" class="back-store"><ion-icon name="settings-outline"></ion-icon> Settings</a>
+            <a href="index.html" class="back-store"><ion-icon name="arrow-back"></ion-icon> Back to Store</a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="header">
+            <h1>Order Management</h1>
+            <p>Manage incoming orders, customer details, and dispatch statuses for free.</p>
+        </div>
+
+        <div class="security-badge">
+            <ion-icon name="lock-closed" style="font-size: 1.5rem;"></ion-icon>
+            <div>
+                <strong>Secure Local Environment</strong><br>
+                <span>All your customer details are currently saved securely via LocalStorage mock deployment. For production scaling, integrate free Firebase/Supabase instantly without monthly fees!</span>
+            </div>
+        </div>
+
+        <div class="orders-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-body">
+                    <!-- Dynamic Orders Injected Here -->
+                </tbody>
+            </table>
+            <div id="empty-state" class="empty-orders">
+                <ion-icon name="folder-open-outline" style="font-size: 3rem; margin-bottom: 1rem;"></ion-icon>
+                <h2>No Orders Yet</h2>
+                <p>Waiting for customers to place orders.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="details-modal" id="details-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()"><ion-icon name="close"></ion-icon></button>
+            <h2>Order Details <span id="modal-order-id" style="color: var(--primary);"></span></h2>
+            
+            <div class="customer-info">
+                <h3>Customer Details</h3>
+                <p><strong>Name:</strong> <span id="mod-name"></span></p>
+                <p><strong>Email:</strong> <span id="mod-email"></span></p>
+                <p><strong>Phone:</strong> <span id="mod-phone"></span></p>
+                <p><strong>Address:</strong> <span id="mod-address"></span></p>
+            </div>
+
+            <div class="order-items">
+                <h3>Purchased Items</h3>
+                <div id="mod-items-list"></div>
+                <h3 style="margin-top: 1rem; text-align: right;">Total: $<span id="mod-total"></span></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="details-modal" id="settings-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button class="close-btn" onclick="closeSettings()"><ion-icon name="close"></ion-icon></button>
+            <h2>Store Settings</h2>
+            
+            <div style="margin-top: 1.5rem;">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500;">Store Name</label>
+                    <input type="text" id="store-name-input" value="NexusMart" style="width:100%; padding:0.8rem; border:1px solid #ccc; border-radius:4px; font-family:inherit;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500;">Admin Email Notifications</label>
+                    <input type="email" value="admin@nexusmart.com" style="width:100%; padding:0.8rem; border:1px solid #ccc; border-radius:4px; font-family:inherit;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500;">Currency</label>
+                    <select style="width:100%; padding:0.8rem; border:1px solid #ccc; border-radius:4px; font-family:inherit;">
+                        <option>$ (USD)</option>
+                        <option>Rs (PKR)</option>
+                        <option>€ (EUR)</option>
+                        <option>£ (GBP)</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500;">Store Status</label>
+                    <select style="width:100%; padding:0.8rem; border:1px solid #ccc; border-radius:4px; font-family:inherit;">
+                        <option>Online (Accepting Orders)</option>
+                        <option>Maintenance Mode</option>
+                    </select>
+                </div>
+                <button class="action-btn dispatch-btn" style="width:100%; margin-top:1rem; padding:1rem;" onclick="saveSettings()">Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
